@@ -85,7 +85,7 @@
           };
         };
       }
-      (lib.mkIf pkgs.stdenv.isLinux
+      (lib.mkIf pkgs.stdenv.hostPlatform.isLinux
         # (let
         #   askpass = lib.getExe (pkgs.writeShellApplication {
         #     name = "askpass";
@@ -133,7 +133,7 @@
           # };
         }
       )
-      (lib.mkIf pkgs.stdenv.isDarwin {
+      (lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
         launchd.agents.ssh-agent = {
           enable = true;
           config = {
