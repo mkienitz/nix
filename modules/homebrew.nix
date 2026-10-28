@@ -31,7 +31,7 @@
         "discord"
         "docker-desktop"
         "google-chrome"
-        "jetbrains-toolbox"
+        "visual-studio-code"
         "karabiner-elements"
         "keyboardcleantool"
         "macfuse"
