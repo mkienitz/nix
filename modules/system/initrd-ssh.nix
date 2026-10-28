@@ -9,7 +9,6 @@ _: {
       boot = {
         initrd = {
           systemd = {
-            enable = true;
             users.root.shell = "${pkgs.bashInteractive}/bin/bash";
             storePaths = [ "${pkgs.bashInteractive}/bin/bash" ];
             network = {

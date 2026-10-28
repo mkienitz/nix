@@ -45,7 +45,6 @@
           ];
 
           boot.initrd.systemd = {
-            enable = true;
             services.impermanence-root = {
               wantedBy = [ "initrd.target" ];
               after = [ "zfs-import-rpool.service" ];
