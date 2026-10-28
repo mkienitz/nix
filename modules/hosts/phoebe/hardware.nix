@@ -104,9 +104,5 @@
         cpu.amd.updateMicrocode = true;
         enableRedistributableFirmware = true;
       };
-      networking = {
-        hostId = "de3825e6";
-        useDHCP = true;
-      };
     };
 }
