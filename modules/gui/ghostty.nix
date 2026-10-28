@@ -4,7 +4,18 @@
     {
       programs.ghostty = {
         enable = true;
-        package = if pkgs.stdenv.isDarwin then pkgs.ghostty-bin else pkgs.ghostty;
+        package =
+          if pkgs.stdenv.hostPlatform.isDarwin then
+            (
+              # TODO: Temp override
+              pkgs.callPackage (builtins.fetchurl {
+                url = "https://raw.githubusercontent.com/NixOS/nixpkgs/61e26c4c9a18304e4b2e9d3cf184b7fa92895300/pkgs/by-name/gh/ghostty-bin/package.nix";
+                sha256 = "sha256-sLlmkYfyV0nLSnwJ6CULQ9uXkkzxK/VSef+CJQojt4Y=";
+              }) { }
+              # pkgs.ghostty-bin
+            )
+          else
+            pkgs.ghostty;
         settings = {
           font-family = "JetBrains Mono";
           font-size = 16;
