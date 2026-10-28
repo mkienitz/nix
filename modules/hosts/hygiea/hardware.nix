@@ -1,11 +1,15 @@
+{ inputs, ... }:
 {
   flake.modules.nixos.hygiea =
     {
-      pkgs,
       lib,
       ...
     }:
     {
+      imports = [
+        inputs.nixos-hardware.nixosModules.raspberry-pi-4
+      ];
+
       boot = {
         initrd = {
           availableKernelModules = [
@@ -15,7 +19,6 @@
           ];
           systemd.tpm2.enable = false;
         };
-        kernelPackages = pkgs.linuxKernel.packages.linux_rpi4;
         loader = {
           generic-extlinux-compatible.enable = true;
           grub.enable = false;
