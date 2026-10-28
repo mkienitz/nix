@@ -83,6 +83,9 @@
         };
       };
       boot = {
+        # Disable Xbox wireless adapter
+        blacklistedKernelModules = [ "mt76x2u" ];
+
         zfs.forceImportRoot = false;
         initrd = {
           systemd.services."zfs-import-rpool".after = [ "cryptsetup.target" ];
