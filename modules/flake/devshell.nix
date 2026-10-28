@@ -28,7 +28,10 @@
           }
           {
             name = "drs";
-            command = "sudo darwin-rebuild switch --flake . --show-trace";
+            command = ''
+              sudo scutil --set LocalHostName io
+              sudo darwin-rebuild switch --flake . --show-trace
+            '';
             help = "rebuild darwin system";
             category = "deployment";
           }
