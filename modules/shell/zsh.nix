@@ -69,9 +69,10 @@
           };
         };
       };
+      # .zcompdump is a disposable cache that compinit replaces by renaming;
+      # bind-mounting it as a persistent file prevents that replacement.
       home.persistence."/state".files = [
         ".config/zsh/.zsh_history"
-        ".config/zsh/.zcompdump"
       ];
     };
 }
