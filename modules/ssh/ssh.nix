@@ -32,29 +32,29 @@
               port = 22;
             };
             hygiea = {
-              hostname = "192.168.178.32";
+              hostname = "192.168.69.101";
               user = "root";
               port = 22;
             };
             iapetus = {
-              hostname = "192.168.178.37";
+              hostname = "192.168.69.100";
               user = "root";
               port = 22;
             };
             phoebe = {
-              hostname = "192.168.178.64";
+              hostname = "192.168.69.103";
               user = "root";
               port = 22;
             };
             phoebe-max = {
-              hostname = "192.168.178.64";
+              hostname = "192.168.69.103";
               user = "root";
               port = 22;
               RemoteCommand = "su -l max";
               RequestTTY = "yes";
             };
             phoebe-unlock = {
-              hostname = "192.168.178.64";
+              hostname = "192.168.69.103";
               user = "root";
               port = 4;
               RemoteCommand = "systemd-tty-ask-password-agent";

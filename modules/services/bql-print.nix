@@ -13,7 +13,7 @@
         enable = true;
         address = "0.0.0.0";
         port = bqlPrintPort;
-        printer-address = "192.168.178.39";
+        printer-address = "192.168.69.120";
         printer-port = 9100;
       };
     };
