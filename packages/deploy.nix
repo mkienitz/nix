@@ -107,7 +107,7 @@ let
         ssh "$host" -- /run/current-system/sw/bin/nix-env --profile /nix/var/nix/profiles/system --set "$store_path" \
           || die "Failed to set system profile"
         ssh "$host" -- "$store_path"/bin/switch-to-configuration "$ACTION" \
-          || echo "Error while activating new system" >&2
+          || die "Failed to activate new system on $host"
         if [[ -n "$prev_system" ]]; then
           # nvd must be installed on the target system for this to work
           ssh "$host" -- nvd --color always diff "$prev_system" "$store_path" || true
