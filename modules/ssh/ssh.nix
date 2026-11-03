@@ -7,6 +7,7 @@
     }:
     lib.mkMerge [
       {
+        home.packages = [ pkgs.wake-phoebe ];
         programs.ssh = {
           enableDefaultConfig = false;
           enable = true;

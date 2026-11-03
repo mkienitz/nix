@@ -22,6 +22,7 @@
           (final: _prev: {
             deploy = final.callPackage (import (inputs.packages + "/deploy.nix")) { };
             cleanup = final.callPackage (import (inputs.packages + "/cleanup")) { };
+            wake-phoebe = final.callPackage (import (inputs.packages + "/wake-phoebe.nix")) { };
             # TODO (2) And here a expression that maps config.packages...
           })
         ];
