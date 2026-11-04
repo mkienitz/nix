@@ -1,12 +1,12 @@
 {
   writeShellApplication,
-  wakeonlan,
+  openssh,
 }:
 writeShellApplication {
   name = "wake-phoebe";
-  runtimeInputs = [ wakeonlan ];
+  runtimeInputs = [ openssh ];
   text = ''
-    # Send from a machine on phoebe's LAN; the target needs standby power.
-    exec wakeonlan -i 192.168.69.255 -p 9 c8:7f:54:0b:ed:c0
+    # Send from iapetus on phoebe's LAN, including when connected over WireGuard.
+    exec ssh iapetus wakeonlan -i 192.168.69.255 -p 9 c8:7f:54:0b:ed:c0
   '';
 }
