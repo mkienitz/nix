@@ -15,6 +15,7 @@
       karabiner
       fonts
       ghostty
+      rex
       ssh
       stylix
       git
