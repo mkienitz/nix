@@ -1,7 +1,7 @@
 { inputs, ... }:
 {
   imports = [
-    inputs.git-hooks-nix.flakeModule
+    inputs.git-hooks.flakeModule
   ];
 
   perSystem =
