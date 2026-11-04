@@ -4,7 +4,7 @@
     {
       programs.ghostty = {
         enable = true;
-        package = pkgs.ghostty;
+        package = if pkgs.stdenv.hostPlatform.isDarwin then pkgs.ghostty-bin else pkgs.ghostty;
         settings = {
           font-family = "JetBrains Mono";
           font-size = 16;
