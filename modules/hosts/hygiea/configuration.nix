@@ -11,7 +11,6 @@
       secrets
       # services
       nginx-base
-      bql-print
       coffee-labeler
     ];
     age = config.flake.hosts.hygiea.age;
