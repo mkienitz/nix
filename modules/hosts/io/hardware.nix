@@ -24,7 +24,10 @@
             protocol = "ssh-ng";
             system = "x86_64-linux";
             hostName = "phoebe";
-            maxJobs = 0;
+            # Prefer the Ryzen 9 9950X3D when reachable. Nix skips builders
+            # whose SSH connection fails and tries the permanent builders.
+            maxJobs = 8;
+            speedFactor = 4;
             supportedFeatures = [
               "big-parallel"
               "kvm"
