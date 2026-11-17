@@ -7,7 +7,9 @@
     }:
     lib.mkMerge [
       {
-        home.packages = [ pkgs.wake-phoebe ];
+        home.packages = [
+          pkgs.phoebe-control
+        ];
         programs.ssh = {
           enableDefaultConfig = false;
           enable = true;
@@ -52,13 +54,6 @@
               user = "root";
               port = 22;
               RemoteCommand = "su -l max";
-              RequestTTY = "yes";
-            };
-            phoebe-unlock = {
-              hostname = "192.168.69.103";
-              user = "root";
-              port = 4;
-              RemoteCommand = "systemd-tty-ask-password-agent";
               RequestTTY = "yes";
             };
             sbox1 = {

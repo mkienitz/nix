@@ -38,6 +38,7 @@
         impermanence
 
         # boot
+        efibootmgr
         lanzaboote
         initrd-ssh
 
