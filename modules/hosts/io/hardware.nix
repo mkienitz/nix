@@ -15,6 +15,7 @@
             system = "aarch64-linux";
             hostName = "gonggong";
             maxJobs = 8;
+            speedFactor = 2;
             supportedFeatures = [
               "big-parallel"
               "kvm"
@@ -32,6 +33,17 @@
               "big-parallel"
               "kvm"
             ];
+          }
+          {
+            protocol = "ssh-ng";
+            system = "aarch64-linux";
+            hostName = "phoebe";
+            # Prefer the Ryzen builder for ARM package builds when reachable.
+            # Keep gonggong available as a native ARM fallback.
+            # ARM guests cannot use this x86 host's KVM acceleration.
+            maxJobs = 8;
+            speedFactor = 4;
+            supportedFeatures = [ "big-parallel" ];
           }
           {
             protocol = "ssh-ng";
