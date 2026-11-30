@@ -1,15 +1,13 @@
 {
-  writeShellApplication,
+  lib,
+  writers,
   openssh,
-  python3,
 }:
-writeShellApplication {
-  name = "phoebe-control";
-  runtimeInputs = [
-    openssh
-    python3
+writers.writePython3Bin "phoebe-control" {
+  makeWrapperArgs = [
+    "--prefix"
+    "PATH"
+    ":"
+    (lib.makeBinPath [ openssh ])
   ];
-  text = ''
-    exec python3 ${./phoebe-control.py} "$@"
-  '';
-}
+} ./phoebe-control.py
