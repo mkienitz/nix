@@ -84,7 +84,7 @@
       inputs.devshell.follows = "devshell";
       inputs.flake-parts.follows = "flake-parts";
       inputs.nixpkgs.follows = "nixpkgs";
-      inputs.pre-commit-hooks.follows = "git-hooks";
+      inputs.git-hooks.follows = "git-hooks";
       inputs.treefmt-nix.follows = "treefmt-nix";
     };
     lrsync = {
