@@ -1,10 +1,17 @@
 {
   flake.modules.homeManager.ssh =
     {
+      config,
       pkgs,
       lib,
       ...
     }:
+    let
+      # Keep the PIN prompt in the runtime closure, independent of the flake source.
+      askpass = pkgs.writers.writePython3 "ssh-askpass" { } ./askpass.py;
+      agentDirectory = "${config.home.homeDirectory}/.ssh/agent";
+      agentSocket = "${agentDirectory}/socket";
+    in
     lib.mkMerge [
       {
         home.packages = [
@@ -81,82 +88,79 @@
           };
         };
       }
-      (lib.mkIf pkgs.stdenv.hostPlatform.isLinux
-        # (let
-        #   askpass = lib.getExe (pkgs.writeShellApplication {
-        #     name = "askpass";
-        #     runtimeInputs = [pkgs.coreutils pkgs.gnugrep];
-        #     text = ''
-        #       TTY=$(tty)
-        #       echo -e "[$(date)]\n\tARGS: $*\n\tSERVICE: ''${BURK:-no}\n\tTTY: $TTY" >> /tmp/askpassdebug.log
-        #       if [[ "$1" == "Confirm user presence"* ]]
-        #       then
-        #           echo
-        #       else
-        #           PROMPT="SETDESC $1\nGETPIN"
-        #         	PIN=$(echo -e "$PROMPT" | ${lib.getExe pkgs.pinentry-qt} | grep "^D" | tr -d '\n')
-        #           echo "''${PIN:2}"
-        #       fi
-        #     '';
-        #   });
-        # in
-        {
-          home.persistence = {
-            "/state".files = [
-              "/.ssh/id_ed25519"
-              "/.ssh/id_ed25519.pub"
-              "/.ssh/id_ed25519_sk"
-              "/.ssh/id_ed25519_sk.pub"
-              "/.ssh/id_ed25519_sk2"
-              "/.ssh/id_ed25519_sk2.pub"
-              "/.ssh/known_hosts"
-            ];
-            "/state".directories = [
-              "/.ssh/sockets"
-            ];
-          };
-          # services.ssh-agent.enable = true;
-          # services.gnome-keyring.enable = true;
-          # home.sessionVariables.SSH_AUTH_SOCK = "/run/user/1000/keyring/ssh";
-          # systemd.user.services.gnome-keyring.Service.Environment = "SSH_ASKPASS=${pkgs.gnome.seahorse}/libexec/seahorse/ssh-askpass";
-          # home.sessionVariables = {
-          #   SSH_ASKPASS = askpass;
-          #   SSH_ASKPASS_REQUIRE = "force";
-          # };
-          # systemd.user.services.ssh-agent.Service = {
-          #   ExecStart = lib.mkForce "${pkgs.openssh}/bin/ssh-agent -d -a %t/ssh-agent";
-          #   Environment = "SSH_ASKPASS=${askpass} DISPLAY=:0 BURK=yes";
-          # };
-        }
-      )
+      (lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
+        home.persistence = {
+          "/state".files = [
+            "/.ssh/id_ed25519"
+            "/.ssh/id_ed25519.pub"
+            "/.ssh/id_ed25519_sk"
+            "/.ssh/id_ed25519_sk.pub"
+            "/.ssh/id_ed25519_sk2"
+            "/.ssh/id_ed25519_sk2.pub"
+            "/.ssh/known_hosts"
+          ];
+          "/state".directories = [
+            "/.ssh/sockets"
+          ];
+        };
+      })
       (lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
         launchd.agents.ssh-agent = {
           enable = true;
           config = {
-            KeepAlive = true;
+            KeepAlive.SuccessfulExit = false;
             RunAtLoad = true;
             ProgramArguments = [
               (toString (
                 pkgs.writeShellScript "setup-ssh-agent-sock" ''
-                  ${pkgs.coreutils}/bin/rm -f "/tmp/ssh-agent.sock"
-                  ${pkgs.openssh}/bin/ssh-agent -D -a "/tmp/ssh-agent.sock"
+                  set -eu
+                  umask 077
+                  agent_dir=${lib.escapeShellArg agentDirectory}
+                  agent_socket=${lib.escapeShellArg agentSocket}
+                  if [ -L "$agent_dir" ]; then
+                    echo "Refusing a symlink as the SSH agent directory" >&2
+                    exit 1
+                  fi
+                  ${pkgs.coreutils}/bin/mkdir -p "$agent_dir"
+                  ${pkgs.coreutils}/bin/chmod 700 "$agent_dir"
+
+                  # A running agent may have no keys (ssh-add status 1).
+                  # Only remove a stale socket, never an active agent's socket.
+                  if [ -L "$agent_socket" ]; then
+                    echo "Refusing a symlink as the SSH agent socket" >&2
+                    exit 1
+                  elif [ -S "$agent_socket" ]; then
+                    status=0
+                    SSH_AUTH_SOCK="$agent_socket" ${pkgs.openssh}/bin/ssh-add -l >/dev/null 2>&1 || status=$?
+                    case "$status" in
+                      0|1) exit 0 ;;
+                      2) ${pkgs.coreutils}/bin/rm -- "$agent_socket" ;;
+                      *) exit "$status" ;;
+                    esac
+                  elif [ -e "$agent_socket" ]; then
+                    echo "Refusing to replace a non-socket SSH agent path" >&2
+                    exit 1
+                  fi
+
+                  # Retain only the preceding run's log; never log PIN prompts.
+                  if [ -e "$agent_dir/agent.log" ]; then
+                    ${pkgs.coreutils}/bin/mv -f -- "$agent_dir/agent.log" "$agent_dir/agent.log.previous"
+                  fi
+                  exec ${pkgs.openssh}/bin/ssh-agent -D -a "$agent_socket" > /dev/null 2> "$agent_dir/agent.log"
                 ''
               ))
             ];
-            StandardErrorPath = "/tmp/ssh-agent.err";
-            StandardOutPath = "/tmp/ssh-agent.out";
             EnvironmentVariables = {
-              BURK = "yes";
-              SSH_ASKPASS = toString ./askpass.sh;
-              SSH_ASKPASS_REQUIRE = "force"; # alternatively DISPLAY = ":0";
+              SSH_ASKPASS = toString askpass;
+              SSH_ASKPASS_REQUIRE = "force";
             };
           };
         };
 
         home.sessionVariables = {
-          SSH_ASKPASS = toString ./askpass.sh;
+          SSH_ASKPASS = toString askpass;
           SSH_ASKPASS_REQUIRE = "force";
-          SSH_AUTH_SOCK = "/tmp/ssh-agent.sock";
+          SSH_AUTH_SOCK = agentSocket;
         };
       })
     ];
