@@ -11,6 +11,8 @@
       ];
 
       boot = {
+        # Use the community flake's prebuilt package set without local overlays.
+        kernelPackages = inputs.nixos-raspberrypi.packages.aarch64-linux.linuxPackages_rpi4;
         initrd = {
           availableKernelModules = [
             "xhci_pci"
@@ -34,6 +36,9 @@
       };
 
       hardware.enableRedistributableFirmware = true;
+      # The cached kernel predates nixpkgs' buildDTBs and target attributes.
+      hardware.deviceTree.enable = true;
+      system.boot.loader.kernelFile = "Image";
 
       networking = {
         hostId = "15e1ade1";
