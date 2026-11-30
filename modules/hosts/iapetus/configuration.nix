@@ -14,6 +14,7 @@
       nginx-base
       restic
       paperless
+      bookorbit
       coffee-vault
       home-assistant
       # searxng
