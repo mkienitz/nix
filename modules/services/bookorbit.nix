@@ -15,6 +15,20 @@
       cache = "/var/cache/bookorbit-read-aloud-worker";
       dumps = "/var/backup/postgresql";
       pgData = config.services.postgresql.dataDir;
+      fileSecretsPackage = pkgs.symlinkJoin {
+        name = "bookorbit-${pkgs.bookorbit.version}-file-secrets";
+        inherit (pkgs.bookorbit) version meta;
+        paths = [ pkgs.bookorbit ];
+        nativeBuildInputs = [ pkgs.makeWrapper ];
+        postBuild = ''
+          for executable in bookorbit bookorbit-migrate bookorbit-read-aloud-worker; do
+            wrapProgram "$out/bin/$executable" \
+              --prefix PATH : ${lib.makeBinPath [ pkgs.coreutils ]} \
+              --run '. ${pkgs.bookorbit.src}/server/file-env.sh; load_file_env || exit 1'
+          done
+        '';
+      };
+
     in
     {
       imports = [ inputs.self.modules.nixos.acme-maxkienitz-com ];
@@ -22,17 +36,26 @@
         (helpers.mkAcmeCert domain)
         (helpers.mkAcmeStatePersistence domain)
         {
-          age.secrets.bookorbit-env.generator.script = { pkgs, ... }: ''
-            printf 'JWT_SECRET=%s\n' "$(${pkgs.openssl}/bin/openssl rand -hex 32)"
-            printf 'SETUP_BOOTSTRAP_TOKEN=%s\n' "$(${pkgs.openssl}/bin/openssl rand -hex 32)"
-          '';
-          age.secrets.bookorbit-worker-env.generator.script = { pkgs, ... }: ''
-            printf 'READ_ALOUD_WORKER_TOKEN=%s\n' "$(${pkgs.openssl}/bin/openssl rand -hex 32)"
-          '';
+          age.secrets =
+            lib.genAttrs
+              [
+                "bookorbit-jwt-secret"
+                "bookorbit-setup-bootstrap-token"
+                "bookorbit-worker-token"
+              ]
+              (_: {
+                owner = config.services.bookorbit.user;
+                group = config.services.bookorbit.group;
+                mode = "0400";
+                generator.script = { pkgs, ... }: "${pkgs.openssl}/bin/openssl rand -hex 32";
+              });
           services.bookorbit = {
             enable = true;
-            environmentFile = config.age.secrets.bookorbit-env.path;
+            package = fileSecretsPackage;
             environment = {
+              JWT_SECRET_FILE = config.age.secrets.bookorbit-jwt-secret.path;
+              SETUP_BOOTSTRAP_TOKEN_FILE = config.age.secrets.bookorbit-setup-bootstrap-token.path;
+              READ_ALOUD_WORKER_TOKEN_FILE = config.age.secrets.bookorbit-worker-token.path;
               HOST = "127.0.0.1";
               PORT = 3000;
               APP_URL = "https://${domain}";
@@ -48,7 +71,6 @@
           };
           systemd.services.bookorbit = {
             path = [ pkgs.ffmpeg ];
-            serviceConfig.EnvironmentFile = lib.mkAfter [ config.age.secrets.bookorbit-worker-env.path ];
             unitConfig.RequiresMountsFor = [
               state
               books
@@ -73,6 +95,7 @@
             ];
             path = [ pkgs.ffmpeg ];
             environment = {
+              READ_ALOUD_WORKER_TOKEN_FILE = config.age.secrets.bookorbit-worker-token.path;
               APP_VERSION = config.services.bookorbit.package.version;
               PORT = "8787";
               READ_ALOUD_WORKER_HOST = "127.0.0.1";
@@ -86,7 +109,6 @@
             };
             serviceConfig = {
               ExecStart = lib.getExe' config.services.bookorbit.package "bookorbit-read-aloud-worker";
-              EnvironmentFile = config.age.secrets.bookorbit-worker-env.path;
               User = "bookorbit";
               Group = "bookorbit";
               # Create paths before sandbox mounts, including on first activation.
