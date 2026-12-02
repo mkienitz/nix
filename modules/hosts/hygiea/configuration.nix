@@ -1,8 +1,4 @@
-{
-  config,
-  inputs,
-  ...
-}:
+{ inputs, ... }:
 {
   flake.modules.nixos.hygiea = {
     imports = with inputs.self.modules.nixos; [
@@ -13,6 +9,5 @@
       nginx-base
       coffee-labeler
     ];
-    age = config.flake.hosts.hygiea.age;
   };
 }

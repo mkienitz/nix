@@ -1,8 +1,4 @@
-{
-  config,
-  inputs,
-  ...
-}:
+{ inputs, ... }:
 {
   flake.modules.nixos.phoebe =
     { lib, ... }:
@@ -49,8 +45,6 @@
         # user
         max
       ];
-      age = config.flake.hosts.phoebe.age;
-
       # Keep this headless machine reachable, independently of login/session state.
       systemd = {
         sleep.settings.Sleep = lib.mkForce noSleepSettings;

@@ -1,8 +1,4 @@
-{
-  config,
-  inputs,
-  ...
-}:
+{ inputs, ... }:
 {
   flake.modules.nixos.iapetus = { pkgs, ... }: {
     imports = with inputs.self.modules.nixos; [
@@ -19,8 +15,6 @@
       home-assistant
       # searxng
     ];
-    age = config.flake.hosts.iapetus.age;
-
     environment.systemPackages = [ pkgs.wakeonlan ];
   };
 }

@@ -1,6 +1,27 @@
 { inputs, ... }:
 {
-  flake.modules.nixos.acme-maxkienitz-com =
+  config.flake.factory.acmeCert =
+    { domain }:
+    {
+      config,
+      lib,
+      options,
+      ...
+    }:
+    {
+      _class = "nixos";
+      imports = [ inputs.self.modules.nixos._acme-maxkienitz-com ];
+      config = {
+        security.acme.certs.${domain}.inheritDefaults = true;
+      }
+      // lib.optionalAttrs (options.environment ? persistence) {
+        environment.persistence = lib.mkIf (config.fileSystems ? "/state") {
+          "/state".directories = [ "/var/lib/acme/${domain}" ];
+        };
+      };
+    };
+
+  config.flake.modules.nixos._acme-maxkienitz-com =
     { config, ... }:
     {
       age.secrets.acme-cloudflare-zone-token.rekeyFile =
@@ -12,7 +33,8 @@
           email = "contact@maxkienitz.com";
           dnsProvider = "cloudflare";
           dnsResolver = "1.1.1.1:53";
-          dnsPropagationCheck = true;
+          dnsAuthoritativePropagationCheck = true;
+          dnsRecursivePropagationCheck = true;
           reloadServices = [ "nginx" ];
           credentialFiles = {
             CF_ZONE_API_TOKEN_FILE = config.age.secrets.acme-cloudflare-zone-token.path;

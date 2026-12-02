@@ -1,8 +1,4 @@
-{
-  config,
-  inputs,
-  ...
-}:
+{ inputs, ... }:
 {
   flake.modules.nixos.gonggong = {
     imports = with inputs.self.modules.nixos; [
@@ -15,7 +11,5 @@
       redirects
       portfolio
     ];
-
-    age = config.flake.hosts.gonggong.age;
   };
 }

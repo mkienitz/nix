@@ -1,8 +1,4 @@
 {
-  inputs,
-  ...
-}:
-{
   flake.hosts.io = {
     class = "darwin";
     system = "aarch64-darwin";
@@ -11,6 +7,4 @@
       identityPaths = [ "/etc/ssh/ssh_host_ed25519_key" ];
     };
   };
-
-  flake.darwinConfigurations = inputs.self.factory.host "io";
 }

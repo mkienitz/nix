@@ -1,8 +1,4 @@
 {
-  inputs,
-  ...
-}:
-{
   flake.hosts.phoebe = {
     class = "nixos";
     system = "x86_64-linux";
@@ -11,6 +7,4 @@
       identityPaths = [ "/persist/etc/ssh/ssh_host_ed25519_key" ];
     };
   };
-
-  flake.nixosConfigurations = inputs.self.factory.host "phoebe";
 }

@@ -1,8 +1,4 @@
-{
-  config,
-  inputs,
-  ...
-}:
+{ inputs, ... }:
 {
   flake.modules.darwin.io = {
     imports = with inputs.self.modules.darwin; [
@@ -11,7 +7,5 @@
       # user
       max
     ];
-
-    age = config.flake.hosts.io.age;
   };
 }
