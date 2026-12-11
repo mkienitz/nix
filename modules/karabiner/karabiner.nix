@@ -1,9 +1,22 @@
 {
   flake.modules.homeManager.karabiner =
-    { lib, pkgs, ... }:
     {
-      xdg.configFile."karabiner/karabiner.json" = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
-        source = ./karabiner.json;
-      };
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
+    lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
+      # Let Home Manager clean up the old managed symlink before seeding.
+      home.activation.seedKarabinerConfig = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+        (
+          target=${lib.escapeShellArg "${config.xdg.configHome}/karabiner/karabiner.json"}
+          if [[ ! -e "$target" && ! -L "$target" ]]; then
+            umask 077
+            run mkdir -p -- "''${target%/*}"
+            run cp -T --update=none --no-preserve=mode -- ${./karabiner.json} "$target"
+          fi
+        )
+      '';
     };
 }
