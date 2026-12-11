@@ -1,14 +1,5 @@
 { inputs, ... }:
 {
-  # TODO (1) Maybe define an option like this here:
-  # option.packages = [
-  #   {
-  #     name = "deploy";
-  #     # Implicit:
-  #     # path = inputs.packages + "/${name}"
-  #     overrides = { };
-  #   }
-  # ];
   perSystem =
     {
       system,
@@ -24,7 +15,6 @@
             deploy = final.callPackage (import (inputs.packages + "/deploy.nix")) { };
             cleanup = final.callPackage (import (inputs.packages + "/cleanup")) { };
             phoebe-control = final.callPackage (import (inputs.packages + "/phoebe-control")) { };
-            # TODO (2) And here a expression that maps config.packages...
           })
         ];
       };
