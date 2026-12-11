@@ -2,19 +2,37 @@
 { inputs, ... }:
 {
   flake.modules.nixos.restic =
-    { config, ... }:
     {
-      age.secrets = {
-        hetzner-sbox2-ssh-key.rekeyFile = inputs.secrets + "/hetzner-sbox2-ssh-key.age";
-        backup-password.generator.script = "alnum";
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
+    let
+      prepareScripts = config.local.restic.persist.prepareScripts;
+      sboxHost = "u400140.your-storagebox.de";
+      url = "u400140-sub1@${sboxHost}";
+    in
+    {
+      options.local.restic.persist.prepareScripts = lib.mkOption {
+        type = lib.types.listOf lib.types.package;
+        default = [ ];
+        description = "Executable scripts run in order before the persist backup.";
       };
-      services =
-        let
-          url = "u400140-sub1@${sboxHost}";
-          sboxHost = "u400140.your-storagebox.de";
-        in
-        {
+
+      config = {
+        age.secrets = {
+          hetzner-sbox2-ssh-key.rekeyFile = inputs.secrets + "/hetzner-sbox2-ssh-key.age";
+          backup-password.generator.script = "alnum";
+        };
+        services = {
           restic.backups.persist = {
+            # Restic accepts a single script, so collect contributions here.
+            backupPrepareCommand = lib.mkIf (prepareScripts != [ ]) ''
+              #!${pkgs.runtimeShell}
+              set -e
+              ${lib.concatMapStringsSep "\n" (script: lib.escapeShellArg (toString script)) prepareScripts}
+            '';
             paths = [ "/persist" ];
             repository = "sftp://${url}:23/";
             extraOptions = [
@@ -38,5 +56,6 @@
             hostNames = [ sboxHost ];
           };
         };
+      };
     };
 }

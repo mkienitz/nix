@@ -182,11 +182,11 @@
         pgData
       ];
       services.restic.backups.persist.exclude = [ "/persist${pgData}" ];
-      # Restic's backupPrepareCommand is a scalar string, not a mergeable hook.
-      # Compose at the systemd preStart layer to preserve BookBridge's hook.
-      systemd.services.restic-backups-persist.preStart = lib.mkBefore ''
-        ${pkgs.systemd}/bin/systemctl start postgresqlBackup-bookorbit.service || exit $?
-      '';
+      local.restic.persist.prepareScripts = lib.mkBefore [
+        (pkgs.writeShellScript "restic-prepare-bookorbit" ''
+          ${pkgs.systemd}/bin/systemctl start postgresqlBackup-bookorbit.service
+        '')
+      ];
       services.nginx.virtualHosts.${domain} = {
         locations."/" = {
           recommendedProxySettings = true;
