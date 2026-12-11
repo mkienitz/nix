@@ -73,6 +73,14 @@
       inputs.pre-commit-hooks.follows = "git-hooks";
       inputs.treefmt-nix.follows = "treefmt-nix";
     };
+    brother_ql = {
+      url = "github:mkienitz/brother_ql";
+      inputs.devshell.follows = "devshell";
+      inputs.flake-parts.follows = "flake-parts";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.git-hooks.follows = "git-hooks";
+      inputs.treefmt-nix.follows = "treefmt-nix";
+    };
     coffee-labeler = {
       url = "github:mkienitz/coffee-labeler";
       inputs.devshell.follows = "devshell";

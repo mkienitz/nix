@@ -13,6 +13,7 @@
       home = {
         # Various command line tools
         packages = [
+          pkgs.brother-label
           pkgs.cloc
           pkgs.curl
           pkgs.eza
