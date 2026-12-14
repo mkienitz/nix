@@ -14,7 +14,6 @@
       agents
       karabiner
       fonts
-      ghostty
       rex
       ssh
       stylix
