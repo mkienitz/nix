@@ -8,6 +8,13 @@
       ];
 
       nix = {
+        # hygiea is built here and copied over by deploy, so io must see its kernel cache.
+        settings = {
+          extra-substituters = [ "https://nixos-raspberrypi.cachix.org" ];
+          extra-trusted-public-keys = [
+            "nixos-raspberrypi.cachix.org-1:4iMO9LXa8BqhU+Rpg6LQKiGa2lsNh/j2oiYLNOQ5sPI="
+          ];
+        };
         distributedBuilds = true;
         buildMachines = [
           {
