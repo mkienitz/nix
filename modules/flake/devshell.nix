@@ -27,6 +27,11 @@
             category = "deployment";
           }
           {
+            package = config.packages.dns;
+            help = "preview or push the maxkienitz.com DNS zone";
+            category = "deployment";
+          }
+          {
             name = "drs";
             command = "sudo darwin-rebuild switch --flake .#io --show-trace";
             help = "rebuild darwin system";
