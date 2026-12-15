@@ -99,25 +99,28 @@ in
   perSystem =
     { pkgs, ... }:
     let
-      dnsconfig = pkgs.writeText "dnsconfig.js" ''
-        var records = ${builtins.toJSON records};
-        var proxy = function (r) { return r.proxied ? CF_PROXY_ON : CF_PROXY_OFF; };
-        // TTL 1 is Cloudflare's "auto".
-        var ttl = function (r) { return TTL(r.ttl || 1); };
-        D("${zone}", NewRegistrar("none"), DnsProvider(NewDnsProvider("cloudflare")),
-          DefaultTTL(1),
-          records.map(function (r) {
-            switch (r.type) {
-              case "A": return A(r.name, r.value, proxy(r), ttl(r));
-              case "AAAA": return AAAA(r.name, r.value, proxy(r), ttl(r));
-              case "CNAME": return CNAME(r.name, r.value, proxy(r), ttl(r));
-              case "MX": return MX(r.name, r.priority, r.value, ttl(r));
-              case "TXT": return TXT(r.name, r.value, ttl(r));
-            }
-            throw "unsupported record type " + r.type;
-          })
-        );
-      '';
+      dnsconfig =
+        pkgs.writeText "dnsconfig.js"
+          #js
+          ''
+            var records = ${builtins.toJSON records};
+            var proxy = function (r) { return r.proxied ? CF_PROXY_ON : CF_PROXY_OFF; };
+            // TTL 1 is Cloudflare's "auto".
+            var ttl = function (r) { return TTL(r.ttl || 1); };
+            D("${zone}", NewRegistrar("none"), DnsProvider(NewDnsProvider("cloudflare")),
+              DefaultTTL(1),
+              records.map(function (r) {
+                switch (r.type) {
+                  case "A": return A(r.name, r.value, proxy(r), ttl(r));
+                  case "AAAA": return AAAA(r.name, r.value, proxy(r), ttl(r));
+                  case "CNAME": return CNAME(r.name, r.value, proxy(r), ttl(r));
+                  case "MX": return MX(r.name, r.priority, r.value, ttl(r));
+                  case "TXT": return TXT(r.name, r.value, ttl(r));
+                }
+                throw "unsupported record type " + r.type;
+              })
+            );
+          '';
       # The token is substituted from the environment at run time.
       creds = pkgs.writeText "creds.json" (
         builtins.toJSON {
