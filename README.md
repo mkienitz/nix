@@ -55,6 +55,31 @@ that Windows has finished starting. Probes require LAN or VPN access to Phoebe.
 Run the mocked regression checks with
 `python3 -B packages/phoebe-control/tests.py`.
 
+## Tailnet
+
+`modules/features/tailnet.nix` runs Headscale on `gonggong` at
+`hs.maxkienitz.com`. Hosts get MagicDNS names under `ts.maxkienitz.com`.
+Settings and the access policy are declared in Nix. The policy is read from
+a file, so the CLI cannot change it. A few things live only in Headscale's
+database and are set up by hand once:
+
+1. The `hs.maxkienitz.com` DNS record must be **DNS only** in Cloudflare.
+   Headscale does not work behind the Cloudflare proxy.
+2. Create the user: `headscale users create max`.
+3. Create a key for the servers, valid for a year:
+   `headscale preauthkeys create --reusable --tags tag:server --expiration 8760h`.
+   Tagged nodes belong to the tag, not a user, so no `--user`. Store it with
+   `agenix edit secrets/tailnet-preauth-key.age`, then run `agenix rekey -a`.
+   The key only matters when a host first joins; after it expires, existing
+   nodes keep working.
+4. Join `io` by hand, since nix-darwin cannot pass a key:
+   `sudo tailscale up --login-server=https://hs.maxkienitz.com --accept-routes`,
+   then on `gonggong` run `headscale auth register --user max --auth-id <ID>`
+   with the auth ID it prints.
+
+Every NixOS host joins on its own as a `tag:server` node. `iapetus` advertises
+both LAN subnets (home and Second Home Network), and the policy approves them.
+
 ## Packaging Python helpers
 
 Use `pkgs.writers.writePython3` for a helper referenced by its executable path,

@@ -18,6 +18,9 @@
       ioRoot = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIWPlordUa2k1CrHiFeROhIwv055d3ntijlu61s/cAuH root@MBP";
     };
 
+    # Hosts are reachable as <host>.${tailnet.domain} (modules/features/tailnet.nix).
+    tailnet.domain = "ts.maxkienitz.com";
+
     lan = {
       prefixLength = 24;
       gateway = "192.168.69.1";
