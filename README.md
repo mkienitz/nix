@@ -19,6 +19,49 @@ under `modules/` gets auto-imported by
 | `gonggong` | `aarch64-linux`  | linux  | Hetzner VServer, public server                                         |
 | `hygiea`   | `aarch64-linux`  | linux  | Raspberry Pi 4                                                         |
 
+## Phoebe control
+
+The SSH Home Manager feature installs `phoebe-control`:
+
+- `phoebe-control wake` sends the Wake-on-LAN packet through Iapetus.
+- `phoebe-control poweroff` runs `systemctl poweroff` over initrd SSH (port 4)
+  or normal NixOS SSH (port 22). It only reports Windows 11 or an apparently
+  offline machine; an online machine with an unknown OS is left alone.
+- `phoebe-control start windows` wakes Phoebe if needed, waits for initrd or normal
+  SSH, and runs `switch-to-windows`. It leaves an already detected Windows boot alone.
+- `phoebe-control start linux` wakes Phoebe if needed, opens the interactive LUKS
+  unlock prompt in initrd, and waits for normal SSH to confirm the unlock. If
+  NixOS is already unlocked or Windows is running, it only reports that state.
+- `phoebe-control status` reports its best guess of the current boot stage,
+  naming NixOS or Windows 11 explicitly, or stating that the OS is undetermined.
+
+Detection probes `192.168.69.103`: SSH port 22 suggests unlocked NixOS, port 4
+suggests initrd, and a live NetBIOS response naming `PHOEBE-WIN` identifies Windows.
+If NetBIOS (UDP 137) is blocked, SMB port 445 is a weaker Windows signal. Remote
+Desktop is not required. TCP refusals indicate an online machine with an unknown
+stage; no replies suggest offline, but can also mean booting or filtered traffic.
+Cached DNS names are not used to identify the running OS.
+
+The boot wait defaults to 180 seconds, configurable with `PHOEBE_BOOT_TIMEOUT`.
+SSH commands have a separate 60-second timeout, including authentication, except
+the interactive LUKS prompt, which defaults to 300 seconds and can be changed with
+`PHOEBE_UNLOCK_TIMEOUT`. Linux unlock requires a terminal and gets a fresh boot
+wait afterward for normal SSH to become available. A successful Windows boot
+request confirms the command returned successfully, not
+that Windows has finished starting. Probes require LAN or VPN access to Phoebe.
+
+Run the mocked regression checks with
+`python3 -B packages/phoebe-control/tests.py`.
+
+## Packaging Python helpers
+
+Use `pkgs.writers.writePython3` for a helper referenced by its executable path,
+and `pkgs.writers.writePython3Bin` for a command installed into `bin/`. Pass the
+Python source path directly; these helpers supply the interpreter and run Flake8
+at build time. Keep those checks enabled. Declare Python dependencies with
+`libraries` and external commands with `makeWrapperArgs` and `lib.makeBinPath`.
+Source-only regression tests can still run directly with `python3 -B`.
+
 ## Projects this builds on
 
 - [flake-parts](https://flake.parts) - for modular flake outputs
