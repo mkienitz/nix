@@ -97,6 +97,14 @@
       inputs.git-hooks.follows = "git-hooks";
       inputs.treefmt-nix.follows = "treefmt-nix";
     };
+    coffee-vault-print = {
+      url = "git+ssh://git@github.com/mkienitz/coffee-vault-print";
+      inputs.devshell.follows = "devshell";
+      inputs.flake-parts.follows = "flake-parts";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.git-hooks.follows = "git-hooks";
+      inputs.treefmt-nix.follows = "treefmt-nix";
+    };
     lrsync = {
       url = "git+ssh://git@github.com/mkienitz/lrsync";
       inputs.devshell.follows = "devshell";
@@ -131,14 +139,6 @@
     };
 
     # Local path inputs
-    coffee-vault-print = {
-      url = "path:/Users/max/git/personal/coffee-vault-print";
-      inputs.devshell.follows = "devshell";
-      inputs.flake-parts.follows = "flake-parts";
-      inputs.nixpkgs.follows = "nixpkgs";
-      inputs.pre-commit-hooks.follows = "git-hooks";
-      inputs.treefmt-nix.follows = "treefmt-nix";
-    };
     packages = {
       url = "path:./packages";
       flake = false;
