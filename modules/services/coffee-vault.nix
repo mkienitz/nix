@@ -18,6 +18,7 @@
           domain = coffeeVaultDomain;
           inherit (config.services.coffee-vault) address port;
         })
+        (inputs.self.factory.autheliaGuard { domain = coffeeVaultDomain; })
         # (inputs.self.factory.acmeCert { domain = coffeeVaultPrintDomain; })
       ];
 
