@@ -1,0 +1,3 @@
+# Codex: never pick this skill on its own; only an explicit $commit runs it.
+policy:
+  allow_implicit_invocation: false
