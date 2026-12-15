@@ -1,7 +1,7 @@
 { inputs, ... }:
 {
-  # Coding agents, each in its own module, sharing the skills from
-  # agent-skills.
+  # Coding agents. Each one lives in its own module; they share the global
+  # instructions in ./AGENTS.md and the skills from agent-skills.
   flake.modules.homeManager.agents =
     { pkgs, ... }:
     {

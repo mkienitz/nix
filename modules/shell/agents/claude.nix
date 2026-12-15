@@ -8,6 +8,9 @@
           inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.claude-code
         ];
 
+        # The shared global instructions; Claude Code only reads CLAUDE.md.
+        file.".claude/CLAUDE.md".source = ./AGENTS.md;
+
         persistence."/state".directories = [
           ".claude"
         ];

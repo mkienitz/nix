@@ -10,6 +10,8 @@
         enable = true;
         package = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.pi;
         extraPackages = [ pkgs.nodejs ];
+        # Shared global instructions, written to ~/.pi/agent/AGENTS.md.
+        context = ./AGENTS.md;
         settings.packages = [
           "npm:pi-web-access"
           "npm:@juicesharp/rpiv-ask-user-question"

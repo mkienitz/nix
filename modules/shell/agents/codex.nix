@@ -21,6 +21,9 @@
           })
         ];
 
+        # The shared global instructions.
+        file.".codex/AGENTS.md".source = ./AGENTS.md;
+
         persistence."/state".directories = [
           ".codex"
         ];
