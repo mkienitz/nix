@@ -9,11 +9,6 @@ in
       useDHCP = false;
       interfaces.eno1 = {
         useDHCP = false;
-        # Arm Ethernet wake without enabling any system sleep modes.
-        wakeOnLan = {
-          enable = true;
-          policy = [ "magic" ];
-        };
         ipv4.addresses = [
           {
             inherit (config.flake.hosts.phoebe) address;

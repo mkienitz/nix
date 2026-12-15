@@ -14,7 +14,6 @@
           (final: _prev: {
             deploy = final.callPackage (import (inputs.packages + "/deploy.nix")) { };
             cleanup = final.callPackage (import (inputs.packages + "/cleanup")) { };
-            phoebe-control = final.callPackage (import (inputs.packages + "/phoebe-control")) { };
           })
         ];
       };

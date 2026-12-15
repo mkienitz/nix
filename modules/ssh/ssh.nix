@@ -27,9 +27,6 @@
     in
     lib.mkMerge [
       {
-        home.packages = [
-          pkgs.phoebe-control
-        ];
         programs.ssh = {
           enableDefaultConfig = false;
           enable = true;

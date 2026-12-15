@@ -1,6 +1,6 @@
 { inputs, ... }:
 {
-  flake.modules.nixos.iapetus = { pkgs, ... }: {
+  flake.modules.nixos.iapetus = {
     imports = with inputs.self.modules.nixos; [
       # Basic
       system-base
@@ -17,6 +17,5 @@
       # User
       max-server
     ];
-    environment.systemPackages = [ pkgs.wakeonlan ];
   };
 }

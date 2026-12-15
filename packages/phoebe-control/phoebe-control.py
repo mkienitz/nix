@@ -14,7 +14,11 @@ import time
 from typing import NamedTuple
 
 
-HOST = "192.168.69.103"
+# Set by the Nix wrapper from the flake's host registry.
+HOST = os.environ["PHOEBE_HOST"]
+MAC = os.environ["PHOEBE_MAC"]
+WOL_RELAY = os.environ["PHOEBE_WOL_RELAY"]
+WOL_BROADCAST = os.environ["PHOEBE_WOL_BROADCAST"]
 WINDOWS_NAME = "PHOEBE-WIN"
 SSH_OPTIONS = [
     "ssh",
@@ -168,10 +172,9 @@ def run_ssh(arguments, action, *, interactive=False, timeout=60):
 
 
 def wake():
-    print("Sending Wake-on-LAN via Iapetus...", flush=True)
+    print(f"Sending Wake-on-LAN via {WOL_RELAY}...", flush=True)
     return run_ssh([
-        "iapetus", "wakeonlan", "-i", "192.168.69.255",
-        "-p", "9", "c8:7f:54:0b:ed:c0",
+        WOL_RELAY, "wakeonlan", "-i", WOL_BROADCAST, "-p", "9", MAC,
     ], "Wake-on-LAN")
 
 

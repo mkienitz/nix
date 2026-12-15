@@ -21,7 +21,9 @@ under `modules/` gets auto-imported by
 
 ## Phoebe control
 
-The SSH Home Manager feature installs `phoebe-control`:
+The `wake-phoebe` feature (`modules/features/wake-phoebe.nix`) installs
+`phoebe-control` on the workstation, arms Wake-on-LAN on Phoebe and puts
+`wakeonlan` on Iapetus, the relay:
 
 - `phoebe-control wake` sends the Wake-on-LAN packet through Iapetus.
 - `phoebe-control poweroff` runs `systemctl poweroff` over initrd SSH (port 4)
@@ -35,7 +37,7 @@ The SSH Home Manager feature installs `phoebe-control`:
 - `phoebe-control status` reports its best guess of the current boot stage,
   naming NixOS or Windows 11 explicitly, or stating that the OS is undetermined.
 
-Detection probes `192.168.69.103`: SSH port 22 suggests unlocked NixOS, port 4
+Detection probes Phoebe's registered address: SSH port 22 suggests unlocked NixOS, port 4
 suggests initrd, and a live NetBIOS response naming `PHOEBE-WIN` identifies Windows.
 If NetBIOS (UDP 137) is blocked, SMB port 445 is a weaker Windows signal. Remote
 Desktop is not required. TCP refusals indicate an online machine with an unknown

@@ -101,7 +101,6 @@
           ];
         };
         loader.efi.canTouchEfiVariables = true;
-        binfmt.emulatedSystems = [ "aarch64-linux" ];
       };
       hardware = {
         cpu.amd.updateMicrocode = true;
