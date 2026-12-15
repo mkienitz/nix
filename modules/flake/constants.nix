@@ -22,7 +22,7 @@
       prefixLength = 24;
       gateway = "192.168.69.1";
       broadcast = "192.168.69.255";
-      # The home network and the FRITZ!Box network behind it.
+      # The home network and the Second Home Network, joined by FRITZ!Box-to-FRITZ!Box WireGuard link.
       subnets = [
         "192.168.69.0/24"
         "192.168.178.0/24"
