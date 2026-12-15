@@ -4,6 +4,10 @@
     { config, ... }:
     let
       coffeeVaultDomain = "coffee.maxkienitz.com";
+      # printService = config.services.coffee-vault-print;
+      # printProxy = {
+      #   proxyPass = "http://${printService.host}:${toString printService.port}";
+      # };
     in
     {
       imports = [
@@ -14,6 +18,7 @@
           domain = coffeeVaultDomain;
           inherit (config.services.coffee-vault) address port;
         })
+        # (inputs.self.factory.acmeCert { domain = coffeeVaultPrintDomain; })
       ];
 
       environment.persistence = {
@@ -37,6 +42,16 @@
           enable = true;
           port = 55555;
         };
+        # nginx.virtualHosts.${coffeeVaultPrintDomain} = {
+        #   forceSSL = true;
+        #   useACMEHost = coffeeVaultPrintDomain;
+        #   locations = {
+        #     "= /docs" = printProxy;
+        #     "/docs/" = printProxy;
+        #     "= /openapi.json" = printProxy;
+        #     "/".return = "404";
+        #   };
+        # };
       };
     };
 }
