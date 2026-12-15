@@ -40,6 +40,7 @@
         "obsidian"
         "orcaslicer"
         "rectangle"
+        "rustdesk"
         "signal"
         "zoom"
       ];
