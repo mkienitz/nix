@@ -101,22 +101,6 @@
           };
         };
       }
-      (lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
-        home.persistence = {
-          "/state".files = [
-            "/.ssh/id_ed25519"
-            "/.ssh/id_ed25519.pub"
-            "/.ssh/id_ed25519_sk"
-            "/.ssh/id_ed25519_sk.pub"
-            "/.ssh/id_ed25519_sk2"
-            "/.ssh/id_ed25519_sk2.pub"
-            "/.ssh/known_hosts"
-          ];
-          "/state".directories = [
-            "/.ssh/sockets"
-          ];
-        };
-      })
       (lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
         launchd.agents.ssh-agent = {
           enable = true;
