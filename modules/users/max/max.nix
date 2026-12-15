@@ -13,8 +13,9 @@ let
   };
 in
 {
-  # The account itself, without any Home Manager profile.
-  flake.modules.nixos.max-base =
+  # max on headless Linux: the shell profile, with outgoing ssh only through
+  # an agent forwarded from the client (no local keys).
+  flake.modules.nixos.max =
     {
       pkgs,
       config,
@@ -41,22 +42,14 @@ in
           }
         ];
       };
-    };
 
-  flake.modules.nixos.max = {
-    imports = [
-      inputs.self.modules.nixos.max-base
-    ];
-    users.users.max.extraGroups = [
-      "plugdev"
-      "pcscd"
-    ];
-    home-manager.users.max = {
-      imports = [
-        inputs.self.modules.homeManager.max
-      ];
+      home-manager.users.max = {
+        imports = with inputs.self.modules.homeManager; [
+          max-base
+          ssh-forwarded
+        ];
+      };
     };
-  };
 
   flake.modules.darwin.max =
     { pkgs, ... }:
@@ -83,6 +76,5 @@ in
       programs.zsh.enable = true;
     };
 
-  flake.modules.homeManager.max = identity;
   flake.modules.homeManager.max-base = identity;
 }

@@ -1,32 +1,7 @@
 {
   inputs,
-  lib,
   ...
 }:
-let
-  # Order matters: it decides the order of home.packages and persistence
-  # entries, so keep it stable to avoid rebuilding unchanged hosts.
-  profile = [
-    "agents"
-    "karabiner"
-    "fonts"
-    "rex"
-    "ssh"
-    "git"
-    "mvim"
-    "shell-utils"
-    "starship"
-    "tmux"
-    "zsh"
-  ];
-  # Workstation-only aspects: servers are no SSH origin and have no GUI.
-  workstationOnly = [
-    "karabiner"
-    "fonts"
-    "ssh"
-  ];
-  aspects = map (name: inputs.self.modules.homeManager.${name});
-in
 {
   flake.modules.darwin.max = {
     imports = with inputs.self.modules.darwin; [
@@ -34,6 +9,27 @@ in
     ];
   };
 
-  flake.modules.homeManager.max.imports = aspects profile;
-  flake.modules.homeManager.max-base.imports = aspects (lib.subtractLists workstationOnly profile);
+  # Shell profile shared by every machine max logs into.
+  flake.modules.homeManager.max-base = {
+    imports = with inputs.self.modules.homeManager; [
+      agents
+      rex
+      git
+      mvim
+      shell-utils
+      starship
+      tmux
+      zsh
+    ];
+  };
+
+  # The Mac workstation: GUI and SSH origin with local keys.
+  flake.modules.homeManager.max = {
+    imports = with inputs.self.modules.homeManager; [
+      max-base
+      karabiner
+      fonts
+      ssh
+    ];
+  };
 }

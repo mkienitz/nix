@@ -1,13 +1,12 @@
 { inputs, ... }:
 {
   # max on a headless server: reached over SSH (YubiKeys only), with a
-  # personal Rex server that outlives logins. Outgoing ssh only uses an agent
-  # forwarded from the client.
+  # personal Rex server that outlives logins.
   flake.modules.nixos.max-server =
     { config, lib, ... }:
     {
       imports = [
-        inputs.self.modules.nixos.max-base
+        inputs.self.modules.nixos.max
       ];
       users.users.max = {
         # Start max's user manager, and with it the Rex server, at boot and keep
@@ -16,10 +15,8 @@
         openssh.authorizedKeys.keys = lib.filter (lib.hasPrefix "sk-") config.users.users.root.openssh.authorizedKeys.keys;
       };
       home-manager.users.max = {
-        imports = with inputs.self.modules.homeManager; [
-          max-base
-          rex-server
-          ssh-forwarded
+        imports = [
+          inputs.self.modules.homeManager.rex-server
         ];
       };
     };
