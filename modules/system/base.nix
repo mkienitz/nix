@@ -73,6 +73,10 @@
     nixpkgs.config.allowUnfree = true;
     nix = {
       optimise.automatic = true;
+      gc = {
+        automatic = true;
+        options = "--delete-older-than 14d";
+      };
       registry.p.flake = inputs.nixpkgs;
       registry.t.flake = inputs.nix-templates;
       settings = {
