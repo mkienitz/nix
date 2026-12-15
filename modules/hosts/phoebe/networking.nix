@@ -1,5 +1,9 @@
-_: {
-  flake.modules.nixos.phoebe = _: {
+{ config, ... }:
+let
+  inherit (config.constants) lan;
+in
+{
+  flake.modules.nixos.phoebe = {
     networking = {
       hostId = "de3825e6";
       useDHCP = false;
@@ -12,12 +16,12 @@ _: {
         };
         ipv4.addresses = [
           {
-            address = "192.168.69.103";
-            prefixLength = 24;
+            inherit (config.flake.hosts.phoebe) address;
+            inherit (lan) prefixLength;
           }
         ];
       };
-      defaultGateway = "192.168.69.1";
+      defaultGateway = lan.gateway;
       nameservers = [
         "1.1.1.1"
         "1.0.0.1"

@@ -1,5 +1,7 @@
-# TODO Maybe use DRY instead of INHERITANCE aspect
-{ inputs, ... }:
+{ config, inputs, ... }:
+let
+  inherit (config.constants) acmeEmail;
+in
 {
   flake.modules.nixos.nginx-cloudflare =
     {
@@ -10,9 +12,7 @@
       imports = [ inputs.self.modules.nixos.nginx-base ];
       security.acme = {
         acceptTerms = true;
-        defaults = {
-          email = "contact@maxkienitz.com";
-        };
+        defaults.email = acmeEmail;
       };
       services.nginx = {
         appendHttpConfig = ''

@@ -26,9 +26,14 @@ in
           system = lib.mkOption {
             type = lib.types.str;
           };
-          age = lib.mkOption {
-            type = lib.types.attrsOf lib.types.unspecified;
-            default = { };
+          address = lib.mkOption {
+            type = lib.types.nullOr lib.types.str;
+            default = null;
+            description = "Address other machines use to reach the host.";
+          };
+          hostPubkey = lib.mkOption {
+            type = lib.types.str;
+            description = "The host's SSH ed25519 public key, which agenix-rekey encrypts to.";
           };
         };
       }
@@ -47,7 +52,7 @@ in
   config.flake.factory.host =
     hostName:
     let
-      inherit (config.flake.hosts.${hostName}) age class system;
+      inherit (config.flake.hosts.${hostName}) class hostPubkey system;
       isDarwin = class == "darwin";
       mkSystem = if isDarwin then inputs.nix-darwin.lib.darwinSystem else inputs.nixpkgs.lib.nixosSystem;
     in
@@ -57,21 +62,17 @@ in
         ${hostName} = mkSystem {
           modules = [
             inputs.self.modules.${class}.${hostName}
-            (
-              {
-                networking = {
-                  inherit hostName;
-                }
-                // lib.optionalAttrs isDarwin {
-                  computerName = hostName;
-                };
-                nixpkgs = {
-                  hostPlatform = system;
-                  inherit (pkgs) overlays config;
-                };
-              }
-              // lib.optionalAttrs (age != { }) { inherit age; }
-            )
+            {
+              networking.hostName = hostName;
+              nixpkgs = {
+                hostPlatform = system;
+                inherit (pkgs) overlays config;
+              };
+              age.rekey = { inherit hostPubkey; };
+            }
+            (lib.optionalAttrs isDarwin {
+              networking.computerName = hostName;
+            })
           ];
         };
       }

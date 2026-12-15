@@ -25,9 +25,12 @@
   flake.modules.generic.secrets =
     {
       config,
+      lib,
       ...
     }:
     {
+      # Hosts with impermanence read the key from /persist instead.
+      age.identityPaths = lib.mkDefault [ "/etc/ssh/ssh_host_ed25519_key" ];
       age.rekey = {
         masterIdentities = [
           (inputs.secrets + "/YubiKey5C.pub")

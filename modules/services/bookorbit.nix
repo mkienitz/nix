@@ -1,4 +1,7 @@
-{ inputs, ... }:
+{ config, inputs, ... }:
+let
+  inherit (config.constants) lan;
+in
 {
   flake.modules.nixos.bookorbit =
     {
@@ -195,9 +198,7 @@
         extraConfig = ''
           allow 127.0.0.1;
           allow ::1;
-          allow 192.168.69.0/24;
-          allow 192.168.178.0/24;
-          deny all;
+          ${lib.concatMapStrings (subnet: "allow ${subnet};\n") lan.subnets}deny all;
           client_max_body_size 20G;
         '';
       };

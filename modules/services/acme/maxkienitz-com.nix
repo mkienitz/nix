@@ -1,4 +1,7 @@
-{ inputs, ... }:
+{ config, inputs, ... }:
+let
+  inherit (config.constants) acmeEmail;
+in
 {
   config.flake.factory.acmeCert =
     { domain }:
@@ -30,7 +33,7 @@
       security.acme = {
         acceptTerms = true;
         defaults = {
-          email = "contact@maxkienitz.com";
+          email = acmeEmail;
           dnsProvider = "cloudflare";
           dnsResolver = "1.1.1.1:53";
           dnsAuthoritativePropagationCheck = true;

@@ -1,4 +1,4 @@
-{ inputs, ... }:
+{ inputs, ... }@flake:
 {
   flake.modules.nixos.gonggong =
     { config, ... }:
@@ -23,12 +23,7 @@
             presharedKeyFile = config.age.secrets.gonggong-wg-preshared-key.path;
             endpoint = "lm8r7u48lddx8spn.myfritz.net:59067";
             persistentKeepalive = 25;
-            allowedIPs = [
-              "192.168.69.0/24"
-              "192.168.178.0/24"
-              "fd1b:2805:7f35::/64"
-              "fdf8:73b4:d148::/64"
-            ];
+            allowedIPs = flake.config.constants.lan.subnets ++ flake.config.constants.lan.subnets6;
           }
         ];
       };

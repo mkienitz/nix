@@ -33,6 +33,8 @@
               ];
             };
           };
+          # agenix decrypts before the bind mounts exist.
+          age.identityPaths = [ "/persist/etc/ssh/ssh_host_ed25519_key" ];
           fileSystems."/state".neededForBoot = true;
           fileSystems."/persist".neededForBoot = true;
 
