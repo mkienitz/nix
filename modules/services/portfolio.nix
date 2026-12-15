@@ -7,12 +7,18 @@
       ...
     }:
     let
+      portfolioDomain = "portfolio.maxkienitz.com";
       lrsyncDomain = "lrsync.maxkienitz.com";
     in
     {
       imports = [
         inputs.lrsync.nixosModules.default
         inputs.portfolio.nixosModules.default
+        (inputs.self.factory.nginxProxy {
+          name = "portfolio";
+          domain = portfolioDomain;
+          inherit (config.services.portfolio) address port;
+        })
       ];
 
       environment.systemPackages = [
@@ -81,51 +87,36 @@
       # So nginx can serve the images directory
       users.users.nginx.extraGroups = [ "lrsync" ];
 
-      services.nginx = {
-        virtualHosts =
-          let
-            defaults = {
-              forceSSL = true;
-              enableACME = true;
+      services.nginx.virtualHosts = {
+        ${portfolioDomain}.enableACME = true;
+        ${lrsyncDomain} = {
+          forceSSL = true;
+          enableACME = true;
+          locations = {
+            "/" = {
+              return = "404";
             };
-          in
-          {
-            "portfolio.maxkienitz.com" = defaults // {
-              locations."/" = {
-                proxyPass =
-                  let
-                    inherit (config.services.portfolio) address port;
-                  in
-                  "http://${address}:${toString port}";
-              };
+            "/auth/callback" = {
+              proxyPass =
+                let
+                  inherit (config.services.lrsync) address port;
+                in
+                "http://${address}:${toString port}/auth/callback";
+              extraConfig = ''
+                client_max_body_size 500M;
+              '';
             };
-            "${lrsyncDomain}" = defaults // {
-              locations = {
-                "/" = {
-                  return = "404";
-                };
-                "/auth/callback" = {
-                  proxyPass =
-                    let
-                      inherit (config.services.lrsync) address port;
-                    in
-                    "http://${address}:${toString port}/auth/callback";
-                  extraConfig = ''
-                    client_max_body_size 500M;
-                  '';
-                };
-                "^~ /images/" = {
-                  alias = "/var/lib/lrsync/images/";
-                  extraConfig = ''
-                    disable_symlinks on;
-                    if ($uri !~* \.png$) {
-                      return 404;
-                    }
-                  '';
-                };
-              };
+            "^~ /images/" = {
+              alias = "/var/lib/lrsync/images/";
+              extraConfig = ''
+                disable_symlinks on;
+                if ($uri !~* \.png$) {
+                  return 404;
+                }
+              '';
             };
           };
+        };
       };
     };
 }

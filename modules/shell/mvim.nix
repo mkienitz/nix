@@ -2,6 +2,7 @@
 {
   flake.modules.homeManager.mvim =
     {
+      config,
       pkgs,
       ...
     }:
@@ -18,7 +19,7 @@
           shellAliases = {
             vim = "nvim";
             vi = "nvim";
-            mvim = "/Users/max/git/personal/mvim/result/bin/nvim";
+            mvim = "${config.home.homeDirectory}/git/personal/mvim/result/bin/nvim";
           };
         };
       };

@@ -17,6 +17,7 @@
       agents
       rex
       git
+      lazygit
       mvim
       shell-utils
       starship
