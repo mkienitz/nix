@@ -39,12 +39,14 @@
         initrd-ssh
 
         # extra
-        yubikey
         nvidia
 
         # user
         max
       ];
+      # The GPU is only used for compute; no settings GUI on a headless machine.
+      hardware.nvidia.nvidiaSettings = false;
+
       # Keep this headless machine reachable, independently of login/session state.
       systemd = {
         sleep.settings.Sleep = lib.mkForce noSleepSettings;
