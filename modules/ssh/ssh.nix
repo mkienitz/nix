@@ -157,6 +157,21 @@
           };
         };
 
+        # GUI apps (e.g. Rex) get their environment from launchd, not the shell.
+        # Without this they use Apple's agent, which can't sign with sk keys.
+        launchd.agents.ssh-auth-sock = {
+          enable = true;
+          config = {
+            RunAtLoad = true;
+            ProgramArguments = [
+              "/bin/launchctl"
+              "setenv"
+              "SSH_AUTH_SOCK"
+              agentSocket
+            ];
+          };
+        };
+
         home.sessionVariables = {
           SSH_ASKPASS = toString askpass;
           SSH_ASKPASS_REQUIRE = "force";
