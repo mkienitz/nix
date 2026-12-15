@@ -16,12 +16,8 @@ in
           }
         ];
       };
+      # Nameservers come from system-base (systemd-resolved, DNS-over-TLS).
       defaultGateway = lan.gateway;
-      nameservers = [
-        "1.1.1.1"
-        "1.0.0.1"
-        "8.8.8.8"
-      ];
     };
     # DHCP in stage 1, for SSH unlock (initrd-ssh).
     boot.initrd.systemd.network.networks."10-eno1" = {
