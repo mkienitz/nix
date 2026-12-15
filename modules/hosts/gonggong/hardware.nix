@@ -28,6 +28,7 @@
           options = [ "zfsutil" ];
         };
 
+        # Reserved for max, should gonggong also run max-server.
         "/home/max" = {
           device = "rpool/home";
           fsType = "zfs";

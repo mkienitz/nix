@@ -19,17 +19,11 @@ in
           # /run survives switch-root. Keep the initrd key outside agenix's
           # runtime directory so it can create /run/agenix as a symlink.
           secrets.${initrdHostKeyPath} = lib.mkForce config.age.secrets.initrd-host-ssh-key.path;
+          # Hosts add their stage 1 interfaces under systemd.network.networks.
           systemd = {
             users.root.shell = "${pkgs.bashInteractive}/bin/bash";
             storePaths = [ "${pkgs.bashInteractive}/bin/bash" ];
-            network = {
-              enable = true;
-              # TODO extract option
-              networks."10-eno1" = {
-                matchConfig.Name = "eno1";
-                DHCP = "yes";
-              };
-            };
+            network.enable = true;
           };
           network = {
             enable = true;

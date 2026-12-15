@@ -11,5 +11,6 @@
       redirects
       portfolio
     ];
+    system.stateVersion = "23.11";
   };
 }

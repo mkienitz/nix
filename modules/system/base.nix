@@ -53,8 +53,6 @@ in
           openssh.authorizedKeys.keys = constants.sshKeys.yubikeys ++ [ constants.sshKeys.ioRoot ];
         };
       };
-
-      system.stateVersion = "23.11";
     };
 
   flake.modules.darwin.system-base = {

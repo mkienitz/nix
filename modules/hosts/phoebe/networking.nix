@@ -23,5 +23,10 @@ in
         "8.8.8.8"
       ];
     };
+    # DHCP in stage 1, for SSH unlock (initrd-ssh).
+    boot.initrd.systemd.network.networks."10-eno1" = {
+      matchConfig.Name = "eno1";
+      DHCP = "yes";
+    };
   };
 }

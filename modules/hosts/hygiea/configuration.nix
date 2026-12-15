@@ -9,5 +9,6 @@
       nginx-base
       coffee-labeler
     ];
+    system.stateVersion = "23.11";
   };
 }

@@ -17,5 +17,6 @@
       # User
       max-server
     ];
+    system.stateVersion = "23.11";
   };
 }
