@@ -1,4 +1,17 @@
 {
+  # SSH client for machines that only use an agent forwarded from elsewhere
+  # (ForwardAgent from the client, or `rex forward ssh-agent`): no keys, no
+  # host aliases, no local agent.
+  flake.modules.homeManager.ssh-forwarded = {
+    programs.ssh = {
+      enable = true;
+      enableDefaultConfig = false;
+    };
+    home.persistence."/state".files = [
+      "/.ssh/known_hosts"
+    ];
+  };
+
   flake.modules.homeManager.ssh =
     {
       config,
