@@ -85,6 +85,8 @@
           "flakes"
           "pipe-operators"
         ];
+        # Let remote builders fetch inputs from caches instead of receiving them over SSH.
+        builders-use-substitutes = true;
         extra-substituters = [
           "https://cache.numtide.com"
           "https://nixos-raspberrypi.cachix.org"
