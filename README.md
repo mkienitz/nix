@@ -79,6 +79,8 @@ database and are set up by hand once:
 
 Every NixOS host joins on its own as a `tag:server` node. `iapetus` advertises
 both LAN subnets (home and Second Home Network), and the policy approves them.
+SSH targets and remote builders use `<host>.ts.maxkienitz.com`.
+`gonggong-public` reaches gonggong by its public IP when the tailnet is down.
 
 ## Packaging Python helpers
 

@@ -1,3 +1,7 @@
+{ config, ... }:
+let
+  inherit (config.constants.tailnet) domain;
+in
 {
   # askpass.py prompts through pinentry-mac.
   flake.modules.darwin.ssh.homebrew.brews = [ "pinentry-mac" ];
@@ -50,27 +54,31 @@
               port = 22;
             };
             gonggong = {
-              hostname = "88.99.122.44";
+              hostname = "gonggong.${domain}";
               user = "root";
               port = 22;
             };
+            # Headscale runs on gonggong: reach it when the tailnet is down.
+            gonggong-public = gonggong // {
+              hostname = "88.99.122.44";
+            };
             hygiea = {
-              hostname = "192.168.69.101";
+              hostname = "hygiea.${domain}";
               user = "root";
               port = 22;
             };
             iapetus = {
-              hostname = "192.168.69.100";
+              hostname = "iapetus.${domain}";
               user = "root";
               port = 22;
             };
             phoebe = {
-              hostname = "192.168.69.103";
+              hostname = "phoebe.${domain}";
               user = "root";
               port = 22;
             };
             phoebe-max = {
-              hostname = "192.168.69.103";
+              hostname = "phoebe.${domain}";
               user = "root";
               port = 22;
               RemoteCommand = "su -l max";
