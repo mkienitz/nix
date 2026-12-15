@@ -42,7 +42,7 @@
         nvidia
 
         # user
-        max
+        max-server
       ];
       # The GPU is only used for compute; no settings GUI on a headless machine.
       hardware.nvidia.nvidiaSettings = false;
