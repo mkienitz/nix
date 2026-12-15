@@ -15,7 +15,7 @@
         "sk-ssh-ed25519@openssh.com AAAAGnNrLXNzaC1lZDI1NTE5QG9wZW5zc2guY29tAAAAIKbdbkaOUCITGKH/XfDVg00dPE+iRHPFhNIUZ/SK+rbmAAAAC3NzaDpHZW5lcmFs YubiKey_5C_NFC_General"
         "sk-ssh-ed25519@openssh.com AAAAGnNrLXNzaC1lZDI1NTE5QG9wZW5zc2guY29tAAAAIPZeqY74R3BJej5SHvHTjQ/LqRcl3KMFCdQ01msy5mjRAAAACnNzaDpCYWNrdXA= YubiKey_5C_Backup"
       ];
-      # Rex on iOS: Secure Enclave keys, for max on the Rex servers only.
+      # Rex on iOS: Secure Enclave keys, for max on the Rex servers and io.
       ios = [
         "ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBPYXc2GWSKFNtEMt9owB42ZAdm+kYessJaXkzgMbsk20W6yyPMIi2yxPpvl+AQo1TqhhZ3ezfuYdj5Ag+f5fvgU= rex@iPad"
       ];
