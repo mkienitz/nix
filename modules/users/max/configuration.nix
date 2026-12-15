@@ -12,7 +12,6 @@ let
     "fonts"
     "rex"
     "ssh"
-    "stylix"
     "git"
     "mvim"
     "shell-utils"
