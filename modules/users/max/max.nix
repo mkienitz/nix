@@ -2,8 +2,19 @@
   inputs,
   ...
 }:
+let
+  identity = {
+    home.username = "max";
+    home.stateVersion = "25.11";
+    home.persistence."/persist".directories = [
+      "/Git"
+      "/Downloads"
+    ];
+  };
+in
 {
-  flake.modules.nixos.max =
+  # The account itself, without any Home Manager profile.
+  flake.modules.nixos.max-base =
     {
       pkgs,
       config,
@@ -18,10 +29,6 @@
         home = "/home/max";
         shell = pkgs.zsh;
         inherit (config.users.users.root) hashedPassword;
-        extraGroups = [
-          "plugdev"
-          "pcscd"
-        ];
       };
       programs.zsh.enable = true;
 
@@ -34,13 +41,22 @@
           }
         ];
       };
-
-      home-manager.users.max = {
-        imports = [
-          inputs.self.modules.homeManager.max
-        ];
-      };
     };
+
+  flake.modules.nixos.max = {
+    imports = [
+      inputs.self.modules.nixos.max-base
+    ];
+    users.users.max.extraGroups = [
+      "plugdev"
+      "pcscd"
+    ];
+    home-manager.users.max = {
+      imports = [
+        inputs.self.modules.homeManager.max
+      ];
+    };
+  };
 
   flake.modules.darwin.max =
     { pkgs, ... }:
@@ -67,12 +83,6 @@
       programs.zsh.enable = true;
     };
 
-  flake.modules.homeManager.max = {
-    home.username = "max";
-    home.stateVersion = "25.11";
-    home.persistence."/persist".directories = [
-      "/Git"
-      "/Downloads"
-    ];
-  };
+  flake.modules.homeManager.max = identity;
+  flake.modules.homeManager.max-base = identity;
 }
