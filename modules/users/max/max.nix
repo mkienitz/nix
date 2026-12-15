@@ -1,17 +1,5 @@
-{
-  inputs,
-  ...
-}:
-let
-  identity = {
-    home.username = "max";
-    home.stateVersion = "25.11";
-    home.persistence."/persist".directories = [
-      "/Git"
-      "/Downloads"
-    ];
-  };
-in
+# max as a system user. The Home Manager profiles live in ./home.nix.
+{ inputs, ... }:
 {
   # max on headless Linux: the shell profile, with outgoing ssh only through
   # an agent forwarded from the client (no local keys).
@@ -51,11 +39,15 @@ in
       };
     };
 
+  # max on the Mac workstation.
   flake.modules.darwin.max =
     { pkgs, ... }:
     {
-      imports = [
-        inputs.self.modules.darwin.home-manager
+      imports = with inputs.self.modules.darwin; [
+        home-manager
+        homebrew
+        karabiner
+        ssh
       ];
       users.users.max = {
         name = "max";
@@ -71,6 +63,4 @@ in
       system.primaryUser = "max";
       programs.zsh.enable = true;
     };
-
-  flake.modules.homeManager.max-base = identity;
 }

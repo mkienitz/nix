@@ -1,16 +1,5 @@
+{ inputs, ... }:
 {
-  inputs,
-  ...
-}:
-{
-  flake.modules.darwin.max = {
-    imports = with inputs.self.modules.darwin; [
-      homebrew
-      karabiner
-      ssh
-    ];
-  };
-
   # Shell profile shared by every machine max logs into.
   flake.modules.homeManager.max-base = {
     imports = with inputs.self.modules.homeManager; [
@@ -24,6 +13,14 @@
       tmux
       zsh
     ];
+    home = {
+      username = "max";
+      stateVersion = "25.11";
+      persistence."/persist".directories = [
+        "/Git"
+        "/Downloads"
+      ];
+    };
     # The system GC runs as root and can't see max's profiles under
     # ~/.local/state/nix/profiles (home-manager generations included), so prune
     # those here; their store paths are then freed by either GC run.
