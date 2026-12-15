@@ -1,5 +1,9 @@
+{ inputs, ... }:
 {
+  # Brews and casks a nix feature depends on are declared by that feature
+  # (e.g. karabiner, ssh); this list holds standalone apps.
   flake.modules.darwin.homebrew = {
+    home-manager.sharedModules = [ inputs.self.modules.homeManager.homebrew ];
     homebrew = {
       enable = true;
       global = {
@@ -21,7 +25,6 @@
       brews = [
         "m1ddc"
         "mole"
-        "pinentry-mac"
         # TODO: nixpkgs version is too trailing atm
         "ketch"
       ];
@@ -32,7 +35,6 @@
         "docker-desktop"
         "google-chrome"
         "visual-studio-code"
-        "karabiner-elements"
         "keyboardcleantool"
         "macfuse"
         "monodraw"

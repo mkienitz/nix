@@ -1,4 +1,10 @@
+{ inputs, ... }:
 {
+  flake.modules.darwin.karabiner = {
+    homebrew.casks = [ "karabiner-elements" ];
+    home-manager.sharedModules = [ inputs.self.modules.homeManager.karabiner ];
+  };
+
   flake.modules.homeManager.karabiner =
     {
       config,

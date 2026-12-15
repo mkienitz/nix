@@ -1,4 +1,7 @@
 {
+  # askpass.py prompts through pinentry-mac.
+  flake.modules.darwin.ssh.homebrew.brews = [ "pinentry-mac" ];
+
   # SSH client for machines that only use an agent forwarded from elsewhere
   # (ForwardAgent from the client, or `rex forward ssh-agent`): no keys, no
   # host aliases, no local agent.

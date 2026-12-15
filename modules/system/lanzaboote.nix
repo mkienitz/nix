@@ -2,23 +2,26 @@
 {
   flake.modules.nixos.lanzaboote =
     {
-      config,
       lib,
+      options,
       ...
     }:
     {
       imports = [
         inputs.lanzaboote.nixosModules.lanzaboote
       ];
-      boot = {
-        loader.systemd-boot.enable = lib.mkForce false;
-        lanzaboote = {
-          enable = true;
-          pkiBundle = "/etc/secureboot";
+      config = {
+        boot = {
+          loader.systemd-boot.enable = lib.mkForce false;
+          lanzaboote = {
+            enable = true;
+            pkiBundle = "/etc/secureboot";
+          };
         };
-      };
-      environment = lib.mkIf (config.environment ? persistence) {
-        persistence."/state".directories = [ "/etc/secureboot" ];
+      }
+      # Only hosts with impermanence declare environment.persistence.
+      // lib.optionalAttrs (options.environment ? persistence) {
+        environment.persistence."/state".directories = [ "/etc/secureboot" ];
       };
     };
 }

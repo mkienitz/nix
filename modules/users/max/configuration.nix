@@ -6,6 +6,8 @@
   flake.modules.darwin.max = {
     imports = with inputs.self.modules.darwin; [
       homebrew
+      karabiner
+      ssh
     ];
   };
 
@@ -34,7 +36,6 @@
   flake.modules.homeManager.max = {
     imports = with inputs.self.modules.homeManager; [
       max-base
-      karabiner
       fonts
       ssh
     ];
