@@ -59,11 +59,9 @@ let
       proxied = true;
     }
     (cname "www" "${zone}." true)
-    # Catch-all to the apex. To be removed once the names above have records.
-    (cname "*" "${zone}." true)
     # Not in Nix.
     (a "nas" "192.168.69.102" false)
-    # Keeps *.ts.maxkienitz.com (MagicDNS names) out of any wildcard.
+    # Marks *.ts.maxkienitz.com as the tailnet's (MagicDNS names, not public).
     (txt "ts" "tailnet")
     (txt "_dmarc" "v=DMARC1; p=quarantine")
   ]
