@@ -55,6 +55,28 @@ that Windows has finished starting. Probes require LAN or VPN access to Phoebe.
 Run the mocked regression checks with
 `python3 -B packages/phoebe-control/tests.py`.
 
+## Login gate
+
+`modules/services/authelia.nix` runs Authelia on `gonggong` at
+`auth.maxkienitz.com`. A vhost is put behind the login by importing
+`inputs.self.factory.autheliaGuard { domain = ...; }`; its nginx then asks
+Authelia over the tailnet before passing a request on. Set up once:
+
+1. Hash a password: `nix run nixpkgs#authelia -- crypto hash generate argon2`.
+2. `agenix edit secrets/authelia-users.age` with:
+   ```yaml
+   users:
+     max:
+       displayname: Max
+       email: contact@maxkienitz.com
+       password: "<hash>"
+   ```
+3. `agenix generate && agenix rekey -a` for the random Authelia secrets, and
+   add the new files to git.
+4. To add a passkey, sign in and open the settings at `auth.maxkienitz.com/settings`.
+   The one-time code is in `/var/lib/authelia-main/notification.txt` on
+   `gonggong`.
+
 ## Tailnet
 
 `modules/features/tailnet.nix` runs Headscale on `gonggong` at

@@ -10,6 +10,7 @@
       bipper
       redirects
       portfolio
+      authelia
     ];
     system.stateVersion = "23.11";
   };
