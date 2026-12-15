@@ -50,6 +50,13 @@
 
       services.lrsync = {
         enable = true;
+        # Remove once the upstream package defines meta.mainProgram.
+        package = pkgs.lrsync // {
+          meta = {
+            mainProgram = "lrsync";
+          }
+          // (pkgs.lrsync.meta or { });
+        };
         address = "127.0.0.1";
         port = 10002;
         encryptionKeyFile = config.age.secrets.lrsync-encryption-key.path;
