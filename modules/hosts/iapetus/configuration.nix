@@ -14,6 +14,8 @@
       coffee-vault
       home-assistant
       # searxng
+      # User
+      max-server
     ];
     environment.systemPackages = [ pkgs.wakeonlan ];
   };
