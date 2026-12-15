@@ -9,6 +9,11 @@
     services.nginx = {
       enable = true;
     };
+
+    # ACME setup restores certificate permissions during activation, even
+    # when the individual certificate units are already active.
+    systemd.services.nginx.after = [ "acme-setup.service" ];
+    systemd.services.nginx-config-reload.after = [ "acme-setup.service" ];
   };
 
   config.flake.factory.nginxProxy =
